@@ -1,0 +1,984 @@
+{
+  "id": "q6jkn4l",
+  "name": "VeriFee – Intelligent Fee Document Verification",
+  "blocks": [
+    {
+      "id": "4qewudu",
+      "title": "Document 1",
+      "after": [],
+      "type": "document",
+      "expected": "student fee demand notice",
+      "verify": true,
+      "onMismatch": "stop",
+      "sample": null,
+      "fileName": "CampusFeeCheck_1_Fee_Demand_Notice.pdf"
+    },
+    {
+      "id": "dv50f0e",
+      "title": "Document 2",
+      "after": [],
+      "type": "document",
+      "expected": "Payment Receipt",
+      "verify": true,
+      "onMismatch": "stop",
+      "sample": null,
+      "fileName": "CampusFeeCheck_2_Payment_Receipt.pdf"
+    },
+    {
+      "id": "8cppg0z",
+      "title": "Question 1",
+      "after": [
+        "4qewudu"
+      ],
+      "type": "ask",
+      "doc": "4qewudu",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "prompt": "Extract these fields from an Indian college fee demand notice:\n- Student name\n- Student ID\n- College name\n- Academic year\n- Tuition fee\n- Laboratory and library fee\n- Student services fee\n- Total fee demanded\n- Issue date\n- Payment due date\n\nReturn missing fields as null. Do not guess.",
+      "useEarlier": false,
+      "when": null
+    },
+    {
+      "id": "xvvz3c9",
+      "title": "Parse 1",
+      "after": [
+        "8cppg0z"
+      ],
+      "type": "parse",
+      "doc": "4qewudu",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "format": "md",
+      "when": null
+    },
+    {
+      "id": "unbr6yz",
+      "title": "f1",
+      "after": [
+        "xvvz3c9"
+      ],
+      "type": "extract",
+      "doc": "4qewudu",
+      "pages": {
+        "mode": "all",
+        "list": ""
+      },
+      "fields": [
+        {
+          "key": "fee",
+          "kind": "str",
+          "hint": ""
+        },
+        {
+          "key": "student_name",
+          "kind": "str",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "student_id",
+          "kind": "code",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "programme",
+          "kind": "str",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "academic_year",
+          "kind": "str",
+          "hint": "Look at the top heading of the entire page, next to the label Academic Year. Extract the value exactly, such as 2026-2027. Do not use the issue date."
+        },
+        {
+          "key": "payment_due_date",
+          "kind": "date",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "tuition_fee",
+          "kind": "num",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "lab_and_library_fee",
+          "kind": "num",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "student_services_fee",
+          "kind": "num",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "total_fee",
+          "kind": "num",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "notice_number",
+          "kind": "code",
+          "hint": "top right"
+        },
+        {
+          "key": "issue_date",
+          "kind": "date",
+          "hint": ""
+        },
+        {
+          "key": "year_of_study",
+          "kind": "date",
+          "hint": "Student Details table"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "ku9rynw",
+      "title": "Checks 1",
+      "after": [
+        "unbr6yz"
+      ],
+      "type": "check",
+      "rules": [
+        {
+          "id": "rh3gmg3",
+          "field": "",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "unbr6yz.total_fee",
+          "severity": "fail",
+          "calc": "unbr6yz.tuition_fee + unbr6yz.lab_and_library_fee + unbr6yz.student_services_fee",
+          "key": "cal_total",
+          "label": "cal_total"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "os33sdt",
+      "title": "Fields 2",
+      "after": [
+        "dv50f0e"
+      ],
+      "type": "extract",
+      "doc": "dv50f0e",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "fields": [
+        {
+          "key": "institution",
+          "kind": "str",
+          "hint": "top center"
+        },
+        {
+          "key": "receipt_number",
+          "kind": "code",
+          "hint": "top left"
+        },
+        {
+          "key": "academic_year",
+          "kind": "str",
+          "hint": "top left"
+        },
+        {
+          "key": "student_name",
+          "kind": "str",
+          "hint": "student details table"
+        },
+        {
+          "key": "student_id",
+          "kind": "code",
+          "hint": "student details table"
+        },
+        {
+          "key": "programme",
+          "kind": "str",
+          "hint": "student details table"
+        },
+        {
+          "key": "payment_date",
+          "kind": "date",
+          "hint": "student details table"
+        },
+        {
+          "key": "payment_reference",
+          "kind": "code",
+          "hint": "student details table"
+        },
+        {
+          "key": "payment_status",
+          "kind": "bool",
+          "hint": "student details table"
+        },
+        {
+          "key": "tuition_fee",
+          "kind": "money",
+          "hint": "payment description table"
+        },
+        {
+          "key": "total_amount",
+          "kind": "money",
+          "hint": "payment description table"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "oifihq0",
+      "title": "Document 3",
+      "after": [],
+      "type": "document",
+      "expected": "scholarship letter",
+      "verify": true,
+      "onMismatch": "stop",
+      "sample": null,
+      "fileName": "CampusFeeCheck_3_Scholarship_Letter.pdf"
+    },
+    {
+      "id": "4rp1mr4",
+      "title": "Fields 3",
+      "after": [
+        "oifihq0"
+      ],
+      "type": "extract",
+      "doc": "oifihq0",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "fields": [
+        {
+          "key": "student_name",
+          "kind": "str",
+          "hint": "Student Details table, first row"
+        },
+        {
+          "key": "student_id",
+          "kind": "code",
+          "hint": "Student Details table, second row"
+        },
+        {
+          "key": "institution",
+          "kind": "str",
+          "hint": "Student Details table, third row"
+        },
+        {
+          "key": "programme",
+          "kind": "str",
+          "hint": "Student Details table, fourth row"
+        },
+        {
+          "key": "letter_date",
+          "kind": "date",
+          "hint": "Student Details table, fifth row"
+        },
+        {
+          "key": "scholarship_status",
+          "kind": "bool",
+          "hint": "Student Details table, sixth row"
+        },
+        {
+          "key": "scholarship_amount_approved",
+          "kind": "money",
+          "hint": "Scholarship Details table, first row"
+        },
+        {
+          "key": "disbursement_status",
+          "kind": "str",
+          "hint": "Scholarship Details table, second row"
+        },
+        {
+          "key": "disbursement_date",
+          "kind": "date",
+          "hint": "Scholarship Details table, third row"
+        },
+        {
+          "key": "payment_reference",
+          "kind": "str",
+          "hint": "Scholarship Details table, fourth row"
+        },
+        {
+          "key": "academic_year",
+          "kind": "code",
+          "hint": "Header line under the title"
+        },
+        {
+          "key": "letter_no",
+          "kind": "code",
+          "hint": "Header line under the title"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "r86uvu4",
+      "title": "Fields 4",
+      "after": [
+        "dv50f0e"
+      ],
+      "type": "extract",
+      "doc": "dv50f0e",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "fields": [
+        {
+          "key": "student_name",
+          "kind": "str",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "student_id",
+          "kind": "code",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "programme",
+          "kind": "str",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "payment_date",
+          "kind": "date",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "payment_reference",
+          "kind": "code",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "payment_status",
+          "kind": "bool",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "tuition_fee",
+          "kind": "money",
+          "hint": "Extract the total amount paid. Read the amount in words if the numeric amount is unavailable. Convert words into a plain number. \"Eighty Thousand Rupees Only\" must return 80000. Never return null if the amount in words is readable."
+        },
+        {
+          "key": "total_amount",
+          "kind": "num",
+          "hint": "Payment Description table"
+        },
+        {
+          "key": "amount_in_words",
+          "kind": "str",
+          "hint": "Amount in words line"
+        },
+        {
+          "key": "receipt_no",
+          "kind": "code",
+          "hint": "Receipt No line"
+        },
+        {
+          "key": "academic_year",
+          "kind": "code",
+          "hint": "Academic Year line"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "upnqvpk",
+      "title": "Question 2",
+      "after": [
+        "r86uvu4",
+        "unbr6yz",
+        "4rp1mr4"
+      ],
+      "type": "ask",
+      "doc": "4qewudu",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "prompt": "Use earlier results from f1, Fields 4 and Fields 3.\nReturn JSON with:\nstudent_identity, academic_year, total_fee_demanded, amount_paid, remaining_fee, scholarship_approved, scholarship_disbursement, confirmed_amount_disbursed.\n\nMatch student IDs across documents.\nCalculate remaining_fee = total_fee_demanded - amount_paid.\nUse extracted values only. Scholarship approval does not mean disbursement. Never subtract unconfirmed scholarship amounts. Use null for missing values. Return valid JSON only.",
+      "useEarlier": true,
+      "when": null
+    },
+    {
+      "id": "pk3vswi",
+      "title": "Fields 5",
+      "after": [
+        "upnqvpk"
+      ],
+      "type": "extract",
+      "doc": "4qewudu",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "fields": [
+        {
+          "key": "student_name",
+          "kind": "str",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "student_id",
+          "kind": "code",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "programme",
+          "kind": "str",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "year_of_study",
+          "kind": "date",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "issue_date",
+          "kind": "date",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "payment_due_date",
+          "kind": "date",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "tuition_fee",
+          "kind": "money",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "lab_and_library_fee",
+          "kind": "money",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "student_services_fee",
+          "kind": "money",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "total_fee",
+          "kind": "money",
+          "hint": "Fee Description table"
+        },
+        {
+          "key": "academic_year",
+          "kind": "date",
+          "hint": "top left"
+        },
+        {
+          "key": "notice_number",
+          "kind": "code",
+          "hint": "top right"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "ljc01m6",
+      "title": "Checks 2",
+      "after": [
+        "upnqvpk",
+        "unbr6yz",
+        "r86uvu4"
+      ],
+      "type": "check",
+      "rules": [
+        {
+          "id": "gtqjjbd",
+          "field": "",
+          "op": "at_least",
+          "value": "0",
+          "value2": "",
+          "other": "",
+          "severity": "fail",
+          "calc": "unbr6yz.total_fee - r86uvu4.total_amount",
+          "key": "remaining_fee",
+          "label": "remaining_fee"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "yjltu2p",
+      "title": "Checks 3",
+      "after": [
+        "ljc01m6",
+        "4rp1mr4"
+      ],
+      "type": "check",
+      "rules": [
+        {
+          "id": "mfc6e2k",
+          "field": "4rp1mr4.scholarship_amount_approved",
+          "op": "at_least",
+          "value": "0",
+          "value2": "",
+          "other": "",
+          "severity": "fail"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "svf4kwk",
+      "title": "Checks 4",
+      "after": [
+        "r86uvu4"
+      ],
+      "type": "check",
+      "rules": [
+        {
+          "id": "j1a7ne5",
+          "field": "r86uvu4.payment_status",
+          "op": "equals",
+          "value": "true",
+          "value2": "",
+          "other": "",
+          "severity": "fail"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "vr2zul5",
+      "title": "Question 3",
+      "after": [
+        "svf4kwk"
+      ],
+      "type": "ask",
+      "doc": "4qewudu",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "prompt": "Create a student fee verification report. Include student details, total fee, amount paid, remaining fee, scholarship approval and disbursement status. Do not invent missing information.",
+      "useEarlier": true,
+      "when": null
+    },
+    {
+      "id": "q6a3758",
+      "title": "Fields 6",
+      "after": [
+        "dv50f0e"
+      ],
+      "type": "extract",
+      "doc": "dv50f0e",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "fields": [
+        {
+          "key": "amount_paid",
+          "kind": "money",
+          "hint": ""
+        },
+        {
+          "key": "student_name",
+          "kind": "str",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "student_id",
+          "kind": "code",
+          "hint": "Student Details table"
+        },
+        {
+          "key": "payment_status",
+          "kind": "str",
+          "hint": ""
+        },
+        {
+          "key": "payment_date",
+          "kind": "str",
+          "hint": ""
+        },
+        {
+          "key": "receipt_number",
+          "kind": "str",
+          "hint": ""
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "o4459vm",
+      "title": "Fields 7",
+      "after": [
+        "q6a3758"
+      ],
+      "type": "extract",
+      "doc": "oifihq0",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "fields": [
+        {
+          "key": "student_name",
+          "kind": "str",
+          "hint": "Student Details table, first row"
+        },
+        {
+          "key": "student_id",
+          "kind": "code",
+          "hint": "Student Details table, second row"
+        },
+        {
+          "key": "institution",
+          "kind": "str",
+          "hint": "Student Details table, third row"
+        },
+        {
+          "key": "programme",
+          "kind": "str",
+          "hint": "Student Details table, fourth row"
+        },
+        {
+          "key": "letter_date",
+          "kind": "date",
+          "hint": "Student Details table, fifth row"
+        },
+        {
+          "key": "scholarship_status",
+          "kind": "bool",
+          "hint": "Student Details table, sixth row"
+        },
+        {
+          "key": "scholarship_amount_approved",
+          "kind": "money",
+          "hint": "Scholarship Details table, first row"
+        },
+        {
+          "key": "disbursement_status",
+          "kind": "str",
+          "hint": "Scholarship Details table, second row"
+        },
+        {
+          "key": "disbursement_date",
+          "kind": "date",
+          "hint": "Scholarship Details table, third row"
+        },
+        {
+          "key": "payment_reference",
+          "kind": "str",
+          "hint": "Scholarship Details table, fourth row"
+        },
+        {
+          "key": "academic_year",
+          "kind": "str",
+          "hint": "Header line under the title"
+        },
+        {
+          "key": "letter_no",
+          "kind": "code",
+          "hint": "Header line under the title"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "gmwjl0w",
+      "title": "Checks 5",
+      "after": [
+        "o4459vm",
+        "4rp1mr4",
+        "r86uvu4",
+        "unbr6yz"
+      ],
+      "type": "check",
+      "rules": [
+        {
+          "id": "yd77gmk",
+          "field": "unbr6yz.student_id",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "r86uvu4.student_id",
+          "severity": "flag"
+        },
+        {
+          "id": "8fmf1p0",
+          "field": "unbr6yz.student_id",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "4rp1mr4.student_id",
+          "severity": "flag"
+        },
+        {
+          "id": "bfz679o",
+          "field": "r86uvu4.payment_status",
+          "op": "equals",
+          "value": "true",
+          "value2": "",
+          "other": "",
+          "severity": "flag"
+        },
+        {
+          "id": "unlv5us",
+          "field": "4rp1mr4.scholarship_status",
+          "op": "equals",
+          "value": "true",
+          "value2": "",
+          "other": "",
+          "severity": "flag"
+        },
+        {
+          "id": "0ove6bc",
+          "field": "4rp1mr4.scholarship_amount_approved",
+          "op": "at_least",
+          "value": "0",
+          "value2": "",
+          "other": "",
+          "severity": "flag"
+        },
+        {
+          "id": "8g2jqmh",
+          "field": "",
+          "op": "at_least",
+          "value": "0",
+          "value2": "",
+          "other": "",
+          "severity": "flag",
+          "calc": "unbr6yz.total_fee - r86uvu4.total_amount",
+          "label": "remaining_fee",
+          "key": "remaining_fee"
+        },
+        {
+          "id": "qkk0q6x",
+          "field": "unbr6yz.student_name",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "4rp1mr4.student_name",
+          "severity": "flag"
+        },
+        {
+          "id": "5yx8i6m",
+          "field": "unbr6yz.student_name",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "r86uvu4.student_name",
+          "severity": "flag"
+        },
+        {
+          "id": "wzeqdga",
+          "field": "unbr6yz.programme",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "4rp1mr4.programme",
+          "severity": "flag"
+        },
+        {
+          "id": "3q9a7q6",
+          "field": "unbr6yz.programme",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "r86uvu4.programme",
+          "severity": "flag"
+        },
+        {
+          "id": "qaspwfn",
+          "field": "unbr6yz.academic_year",
+          "op": "same_as",
+          "value": "gstin",
+          "value2": "",
+          "other": "4rp1mr4.academic_year",
+          "severity": "flag"
+        },
+        {
+          "id": "yl0mcki",
+          "field": "unbr6yz.academic_year",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "r86uvu4.academic_year",
+          "severity": "flag"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "hx8k3ci",
+      "title": "Review 1",
+      "after": [
+        "gmwjl0w"
+      ],
+      "type": "review",
+      "instruction": "Look at what was found. Approve it to go on, or stop the workflow here.",
+      "editable": true,
+      "when": null
+    },
+    {
+      "id": "tcaonpx",
+      "title": "Question 4",
+      "after": [
+        "hx8k3ci"
+      ],
+      "type": "ask",
+      "doc": "dv50f0e",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "prompt": "Create a fee verification report using the earlier workflow results. Include student name, student ID, total fee, amount paid, remaining fee, scholarship approved, and disbursement status. Use verified values only. Do not subtract an unconfirmed scholarship. Mention missing information.",
+      "useEarlier": false,
+      "when": null
+    },
+    {
+      "id": "6d3fjrc",
+      "title": "Question 5",
+      "after": [
+        "tcaonpx",
+        "4rp1mr4"
+      ],
+      "type": "ask",
+      "doc": "oifihq0",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "prompt": "Summarize the scholarship letter. Report student name, student ID, academic year, approved scholarship amount and disbursement status. Clearly distinguish approval from actual disbursement. Do not assume the scholarship was paid.",
+      "useEarlier": false,
+      "when": null
+    },
+    {
+      "id": "hj518sy",
+      "title": "Checks 6",
+      "after": [
+        "tcaonpx",
+        "ljc01m6",
+        "yjltu2p",
+        "svf4kwk",
+        "gmwjl0w"
+      ],
+      "type": "check",
+      "rules": [
+        {
+          "id": "sxdh137",
+          "field": "unbr6yz.student_id",
+          "op": "same_as",
+          "value": "80,000",
+          "value2": "",
+          "other": "r86uvu4.student_id",
+          "severity": "flag"
+        },
+        {
+          "id": "r9hq72x",
+          "field": "unbr6yz.student_id",
+          "op": "same_as",
+          "value": "30000",
+          "value2": "",
+          "other": "4rp1mr4.student_id",
+          "severity": "flag"
+        },
+        {
+          "id": "x7uyvxz",
+          "field": "unbr6yz.student_name",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "r86uvu4.student_name",
+          "severity": "flag"
+        },
+        {
+          "id": "duzracy",
+          "field": "unbr6yz.student_name",
+          "op": "same_as",
+          "value": "",
+          "value2": "",
+          "other": "4rp1mr4.student_name",
+          "severity": "flag"
+        },
+        {
+          "id": "vma2nde",
+          "field": "ljc01m6.remaining_fee",
+          "op": "at_least",
+          "value": "0",
+          "value2": "",
+          "other": "",
+          "severity": "flag"
+        },
+        {
+          "id": "0k70f3v",
+          "field": "4rp1mr4.scholarship_amount_approved",
+          "op": "at_least",
+          "value": "0",
+          "value2": "",
+          "other": "",
+          "severity": "flag"
+        },
+        {
+          "id": "3w7m1j4",
+          "field": "r86uvu4.total_amount",
+          "op": "at_least",
+          "value": "0",
+          "value2": "",
+          "other": "",
+          "severity": "flag"
+        }
+      ],
+      "when": null
+    },
+    {
+      "id": "hr93zth",
+      "title": "Review 2",
+      "after": [
+        "hj518sy"
+      ],
+      "type": "review",
+      "instruction": "Keep Allow corrections before approving.",
+      "editable": false,
+      "ports": true,
+      "when": null
+    },
+    {
+      "id": "yp8r630",
+      "title": "Question 7",
+      "after": [
+        "gmwjl0w",
+        "hx8k3ci",
+        "hr93zth",
+        "unbr6yz",
+        "4rp1mr4",
+        "r86uvu4",
+        "hj518sy"
+      ],
+      "type": "ask",
+      "doc": "4qewudu",
+      "pages": {
+        "mode": "first",
+        "list": ""
+      },
+      "prompt": "Create the final CampusFeeCheck report using these results:\n\nFEE NOTICE:\n{{f1}}\n\nPAYMENT RECEIPT:\n{{Fields 4}}\n\nSCHOLARSHIP LETTER:\n{{Fields 3}}\n\nUse all three JSON results. Never ignore extracted values.\n\n### 1. STUDENT DETAILS\nInclude student name, student ID, institution, programme and academic year. Use \"Not available\" only if missing.\n\n### 2. FEE BREAKDOWN\nFrom f1, display:\n- Tuition fee\n- Lab and library fee\n- Student services fee\n- Total fee\n\nVerify that the components add up to the total. Show all amounts in INR (₹).\n\n### 3. PAYMENT DETAILS\nRead directly from Fields 4:\n- Amount paid (total_amount)\n- Payment date\n- Payment reference\n- Receipt number\n- Payment status\n\nDisplay true as \"Successful\" and false as \"Unsuccessful\".\n\nCalculate:\nRemaining Fee = f1.total_fee - Fields 4.total_amount.\n\nNever mark successfully extracted payment information as unavailable.\n\n### 4. SCHOLARSHIP DETAILS\nRead directly from Fields 3:\n- Scholarship status\n- Scholarship amount approved\n- Disbursement status\n- Disbursement date\n\nDisplay true as \"Approved\" and false as \"Not approved\".\n\nIf the scholarship name is missing, write \"Not extracted\".\nIf disbursement is unstated, write \"Not confirmed — not stated in the letter\".\n\nIMPORTANT: Scholarship approval does not mean disbursement. Never deduct the scholarship amount from the remaining fee unless disbursement is explicitly confirmed.\n\n### 5. DOCUMENT VERIFICATION\nCompare student name, student ID, programme and academic year across all three documents.\n\nMark each field as Match, Mismatch or Missing.\nTreat 2026-2027 and 20262027 as equivalent academic-year formats.\nNever invent matches.\n\n### 6. CHECKS AND HUMAN REVIEWS\nState that Checks 5, Checks 6, Review 1 and Review 2 have separate results displayed in the workflow. Do not invent their outcomes.\n\n### 7. FINAL SUMMARY\nSummarise:\n- Total fee demanded\n- Amount paid\n- Remaining balance\n- Scholarship approval\n- Scholarship disbursement status\n- Document verification result\n\nShow all amounts in INR. State that the remaining balance is subject to institutional confirmation. Do not instruct the student to pay.\n\n### 8. TEST DOCUMENT DISCLAIMER\nClearly identify each source:\n- Document 1: Fictional Fee Demand Notice — Test Sample.\n- Document 2: Fictional Payment Receipt — Test Sample.\n- Document 3: Fictional Scholarship Sanction Letter — Test Sample.\n\nState that none of these are official institutional records.\n\nEnd with:\n\"Disclaimer: This report is generated by CampusFeeCheck using fictional sample documents for demonstration only. Final fee and scholarship status must be confirmed by the institution.\"",
+      "useEarlier": false,
+      "when": null
+    },
+    {
+      "id": "k1jcatw",
+      "type": "review",
+      "title": "Review 3",
+      "instruction": "Human Review Result:\n\nThe final human review (Review 2) was approved by the reviewer. Include this as the human review outcome in the report.\n\nDo not confuse human approval with automatic document verification. Report these as separate results.",
+      "editable": true,
+      "ports": false,
+      "when": null,
+      "after": [
+        "yp8r630"
+      ]
+    }
+  ],
+  "version": 2
+}
